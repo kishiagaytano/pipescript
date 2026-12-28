@@ -63,20 +63,19 @@ pipeline {
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     U([Visitor]) --> S["PipeScript Studio<br/>GitHub Pages"]
     S -->|"POST /run · /validate"| A["FastAPI<br/>Vercel"]
-    A --> E["engine.py<br/>runs every stage"]
+    A --> PKG
 
-    subgraph PKG["pipescript/ · standard library only"]
-        E --> L["Lexer<br/>text to tokens"]
-        L --> P["Parser<br/>tokens to syntax tree"]
+    subgraph PKG["engine.py runs every stage · standard library only"]
+        direction LR
+        L["Lexer<br/>text to tokens"] --> P["Parser<br/>tokens to tree"]
         P --> T["Type checker<br/>types + names"]
         T --> I["Interpreter<br/>runs the tree"]
     end
 
-    I --> R{{"One result<br/>output + printed text + errors"}}
-    L & P & T -.->|"error + line number"| R
+    PKG --> R{{"One result: output, printed text,<br/>or an error with its line number"}}
     R --> S
 
     classDef web fill:#475569,stroke:#1E293B,color:#FFFFFF
@@ -87,7 +86,7 @@ flowchart LR
     classDef user fill:#F8FAFC,stroke:#475569,color:#111827
 
     class S web
-    class A,E api
+    class A api
     class L,P,T chk
     class I run
     class R out
@@ -304,7 +303,7 @@ pipescript/
 | `'<' not supported between instances of 'NoneType' and 'int'` | The list still has nulls. Add `fillNull(0)` before `sort()`. |
 | "is used before it was declared" | Declare the variable first, or use `input_data` for data sent to the API. |
 | "Infinite loop detected" | The loop passed 100,000 rounds. Check its condition. |
-| Nothing under "After" in the Studio | End the program with the value to show, such as `cleaned;`. |
+| The Studio shows `null` under "After" | End the program with the value to show, such as `cleaned;`. |
 
 ---
 

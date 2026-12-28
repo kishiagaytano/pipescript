@@ -1,270 +1,126 @@
 <div align="center">
 
-# PipeScript
+# PipeScript: Data Cleaning That Reads Like a Sentence
 
-**A minimal, statically-typed language for data-cleaning pipelines.**
+A small, statically typed programming language for data-cleaning pipelines.
+One operator, `>>`, passes a value through each step in the order you would say it.
+Includes a hand-written interpreter, a REST API and a browser editor.
 
-*Design & Implementation of a Mini Programming Language — Final Project*
-FEU Institute of Technology · Computer Science · Programming Languages
+[![Website](https://img.shields.io/badge/Website-live-DA6B15?style=flat-square&logo=githubpages&logoColor=white)](https://kishiagaytano.github.io/pipescript/)
+[![Studio](https://img.shields.io/badge/Studio-try_it-7C3AED?style=flat-square)](https://kishiagaytano.github.io/pipescript/pipescript_studio.html)
+[![API docs](https://img.shields.io/badge/API-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://pipescript.vercel.app/docs)
+[![Slides](https://img.shields.io/badge/Slides-deck-2563EB?style=flat-square)](https://kishiagaytano.github.io/pipescript/pipescript_presentation.html)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Interpreter dependencies: none](https://img.shields.io/badge/interpreter_dependencies-none-16A34A?style=flat-square)
 
-[![Live Site](https://img.shields.io/badge/Live_Site-GitHub_Pages-DA6B15?style=for-the-badge&logo=github)](https://kishiagaytano.github.io/pipescript/)
-[![Live API](https://img.shields.io/badge/Live_API-Vercel-000000?style=for-the-badge&logo=vercel)](https://pipescript.vercel.app/docs)
-[![Presentation](https://img.shields.io/badge/Slides-Deck-2A6E8C?style=for-the-badge)](https://kishiagaytano.github.io/pipescript/pipescript_presentation.html)
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+*Programming Languages final project · FEU Institute of Technology · 2026*
 
 </div>
 
 ---
 
-## 🔗 Live demo
+## Overview
 
-| | Link |
+| | |
 |---|---|
-| 🖥️ **Landing page & Studio** | **<https://kishiagaytano.github.io/pipescript/>** |
-| 🎞️ **Presentation deck** | <https://kishiagaytano.github.io/pipescript/pipescript_presentation.html> |
-| ⚡ **Live API** (FastAPI) | <https://pipescript.vercel.app> · interactive docs at [`/docs`](https://pipescript.vercel.app/docs) |
+| **The problem** | Much of the work with real data is cleanup: fixing negatives, filling gaps, removing repeats, sorting. General-purpose tools surround those few steps with imports and setup. |
+| **The solution** | A language where the steps *are* the syntax: `ages >> removeNegatives() >> fillNull(0) >> sort()`. |
+| **The language** | Static types, functions, classes, `if` / `for` / `while`, and **38 built-in functions** with nothing to import. |
+| **The interpreter** | Written from scratch in plain Python: lexer, parser, type checker and tree-walking interpreter. |
+| **Clear errors** | Each error names the stage that caught it, explains the problem and gives the line number. |
+| **Try it now** | The [Studio](https://kishiagaytano.github.io/pipescript/pipescript_studio.html) runs in the browser. Nothing to install. |
 
-> Open the **Studio**, type a program, and hit **Run** — it executes on the live API in real time. No install required.
+Diagram colours:
+![Browser](https://img.shields.io/badge/Browser-475569?style=flat-square)
+![API](https://img.shields.io/badge/API-FF9900?style=flat-square)
+![Checks](https://img.shields.io/badge/Checks-2563EB?style=flat-square)
+![Execution](https://img.shields.io/badge/Execution-16A34A?style=flat-square)
+![Result](https://img.shields.io/badge/Result-7C3AED?style=flat-square)
 
 ---
 
-## What is PipeScript?
+## Demo
 
-Most code that touches real-world data isn't analysis — it's **cleanup**. Removing negatives, dropping nulls, filling defaults, sorting. It's the same handful of steps, in the same order, every time. General-purpose tools like pandas can do it, but they wrap a four-word intent in six lines of ceremony.
+Recorded from the live Studio. A messy list is cleaned and shown before and after, then a type mistake is caught and its line highlighted. Typing is sped up.
 
-**PipeScript makes that straight line the syntax.** Its defining feature is the `>>` **pipeline operator**, which feeds the output of one stage directly into the next:
+![PipeScript Studio: a pipeline cleans a list, then a type error is highlighted](docs/demo/pipescript-demo.gif)
 
 ```pipescript
 pipeline {
-    local Int[] ages    = [25, -3, null, 41, -9, null];
+    local Int[] ages = [25, -3, null, 41, -9, null];
     local Int[] cleaned = ages >> removeNegatives() >> fillNull(0) >> sort();
 
-    print("Cleaned:", cleaned);      // Cleaned: [0, 0, 3, 9, 25, 41]
-    print("Average:", avg(cleaned)); // Average: 13.0
+    print("Cleaned:", cleaned);         // Cleaned: [0, 0, 3, 9, 25, 41]
+    print("Average:", avg(cleaned));    // Average: 13.0
 }
 ```
 
-Read it left to right, like a sentence. No imports, no boilerplate — 40+ cleaning verbs are built into the language.
-
-Under the hood, PipeScript is a complete, hand-written interpreter that integrates all eight classic phases of language design — lexing, parsing, scope/binding, semantic analysis, control flow, data types, and object orientation — served through a REST API and a browser-based IDE.
+`removeNegatives()` removes the minus sign and keeps the value, so `-3` becomes `3`.
 
 ---
 
-## Features
+## Architecture
 
-- **The `>>` pipeline operator** — the lowest-precedence operator, so whole expressions flow cleanly through stages.
-- **Static typing** — `Int`, `Float`, `Bool`, `String`, plus `Array` and `Dict`, checked before execution.
-- **40+ built-in cleaning verbs** — `removeBlanks`, `removeNegatives`, `fillNull`, `unique`, `sort`, `avg`, and more, with no imports.
-- **Object orientation** — classes, methods, `new`, encapsulation — and a method dropped into a pipe **auto-maps** over a list.
-- **Real error reporting** — every error carries its phase, a plain-English message, and a line number. The engine **never throws**.
-- **A live web IDE** — the PipeScript Studio: editor with token-based syntax highlighting, console, and before/after data views.
-- **Safety rails** — a 100,000-iteration guard turns infinite loops into a clean error instead of a hang.
+```mermaid
+flowchart TB
+    U([Visitor]) --> S["PipeScript Studio<br/>GitHub Pages"]
+    S -->|"POST /run · /validate"| A["FastAPI<br/>Vercel"]
+    A --> PKG
 
----
+    subgraph PKG["engine.py runs every stage · standard library only"]
+        direction LR
+        L["Lexer<br/>text to tokens"] --> P["Parser<br/>tokens to tree"]
+        P --> T["Type checker<br/>types + names"]
+        T --> I["Interpreter<br/>runs the tree"]
+    end
 
-## Tech stack
+    PKG --> R{{"One result: output, printed text,<br/>or an error with its line number"}}
+    R --> S
 
-| Layer | Technology | Notes |
-|---|---|---|
-| **Compiler / interpreter** | **Python 3.10+**, standard library only | No third-party dependencies — pure `pipescript/` package |
-| **Backend API** | **FastAPI** + **Uvicorn** | Thin wrapper exposing the engine over HTTP |
-| **Request/response models** | **Pydantic v2** | Validation and typed schemas in `models.py` |
-| **Frontend** | **HTML + vanilla JS + CSS** | No framework, no build step |
-| **Frontend hosting** | **GitHub Pages** | Static: landing page, presentation, Studio |
-| **Backend hosting** | **Vercel** (Python serverless) | Runs the FastAPI app as a serverless function |
+    classDef web fill:#475569,stroke:#1E293B,color:#FFFFFF
+    classDef api fill:#FF9900,stroke:#B36B00,color:#111827
+    classDef chk fill:#2563EB,stroke:#1E40AF,color:#FFFFFF
+    classDef run fill:#16A34A,stroke:#166534,color:#FFFFFF
+    classDef out fill:#7C3AED,stroke:#5B21B6,color:#FFFFFF
+    classDef user fill:#F8FAFC,stroke:#475569,color:#111827
 
----
-
-## Architecture — the hybrid deployment
-
-PipeScript runs as a **hybrid**: a fully static frontend on **GitHub Pages**, and the Python backend as **serverless functions on Vercel**. The two are wired together at runtime — the Studio calls the Vercel API directly (CORS is open), so a visitor gets a live, interactive language with zero infrastructure to run.
-
-```
-┌────────────────── GitHub Pages · static frontend ──────────────────┐
-│  index.html  ·  pipescript_presentation.html  ·  pipescript_studio.html
-│  assets/styles.css
-│  https://kishiagaytano.github.io/pipescript/
-└───────────────────────────────┬────────────────────────────────────┘
-                                 │
-                    Studio  fetch()  ──►  POST /run, /validate …
-                    (cross-origin, CORS "*")
-                                 │
-                                 ▼
-┌────────────────── Vercel · Python serverless ──────────────────────┐
-│  api/index.py   →   FastAPI app (main.py)   →   pipescript/ compiler
-│  https://pipescript.vercel.app   →   /run  /validate  /examples  /health
-└─────────────────────────────────────────────────────────────────────┘
+    class S web
+    class A api
+    class L,P,T chk
+    class I run
+    class R out
+    class U user
+    style PKG fill:none,stroke:#2563EB,stroke-width:2px,stroke-dasharray:6 4
 ```
 
-**Why hybrid?** The presentation deck and landing page are 100% static — perfect for free, fast, zero-maintenance Pages hosting. Only the Studio needs a live backend, and the interpreter is **stateless**, which is an ideal fit for serverless functions. This also keeps the portfolio URL (`kishiagaytano.github.io/pipescript`) while still shipping a working Studio.
+The interpreter is a pipeline too: each stage hands its result to the next, and a program with a mistake stops before it runs.
 
-- **Frontend deploy:** GitHub Pages serves from the `main` branch root (`.nojekyll` disables Jekyll processing).
-- **Backend deploy:** Vercel builds `api/index.py` (see `vercel.json`) from `requirements.txt` and serves the FastAPI app. Live endpoints are at the domain root: `https://pipescript.vercel.app/run`, `/validate`, `/examples`, `/health`, `/docs`.
-
----
-
-## Repository structure
-
-```
-pipescript/                     # ── The language (pure-stdlib Python package) ──
-├── tokens.py                   # Phase 2 · Token types + keyword table
-├── lexer.py                    # Phase 2 · Scans source text into tokens
-├── ast_nodes.py                # Phase 3 · Dataclasses for every AST node
-├── parser.py                   # Phase 3–4 · Recursive-descent parser → AST
-├── symbol_table.py             # Phase 4 · Chained scope frames (names & binding)
-├── semantic.py                 # Phase 5 · Two-pass type checker
-├── interpreter.py              # Phase 6–8 · Tree-walking interpreter
-├── engine.py                   # Façade: chains all phases, returns one result dict
-└── __init__.py                 # Public exports + version
-
-main.py                         # ── FastAPI server: /run, /validate, /examples, /health ──
-models.py                       # Pydantic request/response schemas
-requirements.txt                # Backend dependencies (fastapi, uvicorn, pydantic)
-
-api/index.py                    # ── Vercel serverless entry point (wraps main.py) ──
-vercel.json                     # Vercel build & routing config
-.nojekyll                       # Tell GitHub Pages to serve files as-is
-
-index.html                      # ── Frontend: landing page (GitHub Pages home) ──
-assets/styles.css               # Landing-page styles ("Schematic" design system)
-pipescript_studio.html          # The browser-based PipeScript Studio (live IDE)
-pipescript_presentation.html    # Self-contained slide deck
-
-BACKEND_README.md               # Detailed backend/API integration guide
-presentation_script.md          # Speaker + live-demo script for the defense
-```
-
----
-
-## How it works — the files, together
-
-PipeScript's key insight is that **the interpreter is itself a pipeline**. A program flows through the same left-to-right stages the language is built to express:
-
-```
-source .ps  >>  Lexer  >>  Parser  >>  Semantic  >>  Interpreter  >>  result
-              (Phase 2)  (Phase 3–4)  (Phase 5)    (Phase 6–8)
-```
-
-Each file owns one stage, and [`engine.py`](engine.py) chains them:
-
-1. **`lexer.py`** scans raw text into **tokens** (`tokens.py` defines them), tracking line and column for every one.
-2. **`parser.py`** consumes those tokens via recursive descent and builds an **Abstract Syntax Tree** from the nodes in `ast_nodes.py`. The `>>` operator is parsed at the lowest precedence so a whole expression can flow into a pipe.
-3. **`semantic.py`** walks the AST in two passes — collect definitions, then type-check — reporting type mismatches, undeclared names, bad conditions, and more. `symbol_table.py` provides the chained scopes used for name resolution.
-4. **`interpreter.py`** walks the validated tree and executes it: control flow, data types, casting, and object orientation.
-5. **`engine.py`** ties the four together behind a single call — `PipeScriptEngine().run(code, data)` — and returns **one JSON-serialisable dict**, never an exception.
-6. **`main.py`** exposes that engine over HTTP; **`models.py`** types the request/response; **`api/index.py`** adapts it for Vercel; **`pipescript_studio.html`** is the client that renders it all.
-
-The 8 project phases map to the code like this:
+### The eight project phases
 
 | Phase | Topic | Where it lives |
+|:-:|---|---|
+| 1 | Language design | This README and the overall syntax |
+| 2 | Lexical analysis | `tokens.py`, `lexer.py` |
+| 3 | Syntax analysis | `parser.py`, `ast_nodes.py` |
+| 4 | Names, scope and binding | `symbol_table.py`, `parser.py` |
+| 5 | Semantic analysis | `semantic.py` |
+| 6 | Control flow | `interpreter.py` |
+| 7 | Data types | `interpreter.py`, `semantic.py` |
+| 8 | Object orientation | `interpreter.py`, `parser.py` |
+
+### What an error looks like
+
+| Stage | Program | Message |
 |---|---|---|
-| 1 | Language Design | This README + overall syntax |
-| 2 | Lexical Analysis | `tokens.py`, `lexer.py` |
-| 3 | Syntax Analysis | `parser.py`, `ast_nodes.py` |
-| 4 | Names, Scope & Binding | `symbol_table.py`, `parser.py` |
-| 5 | Semantic Analysis | `semantic.py` |
-| 6 | Control Flow | `interpreter.py` |
-| 7 | Data Types | `interpreter.py`, `semantic.py` |
-| 8 | Object Orientation | `interpreter.py`, `parser.py` |
+| **Lexer** | `local Int a = 5 @ 3;` | Unexpected character '@' |
+| **Parser** | `local Int[] a = [1,2 }` | Expected 'RBRACKET' but got '}' (RBRACE) |
+| **Semantic** | `local Int x = "hi";` | Type mismatch on line 1: cannot assign a 'String' value to 'x' which is declared as 'Int'. |
+| **Runtime** | `print(1/0);` | Division by zero. |
 
 ---
 
-## Getting started — local vs. production
-
-You don't need to install anything to *try* PipeScript — just open the [live Studio](https://kishiagaytano.github.io/pipescript/). The steps below are for running it yourself.
-
-### Prerequisites
-- **Python 3.10 or newer** (the compiler uses `dataclass(kw_only=...)`).
-- A modern web browser.
-
-### Local development
-
-```bash
-# 1 · clone
-git clone https://github.com/kishiagaytano/pipescript.git
-cd pipescript
-
-# 2 · install backend deps (the pipescript/ package itself has none)
-pip install -r requirements.txt
-
-# 3 · start the API locally
-uvicorn main:app --reload --port 8000
-#   → confirm at http://localhost:8000/docs
-
-# 4 · open the Studio
-#   double-click pipescript_studio.html (or drag it into a browser)
-```
-
-**How the Studio finds the backend.** On load it resolves its API base in this order:
-
-1. `window.PIPESCRIPT_API_BASE__` — set by a small script in the page.
-2. `localStorage["pipescriptApiBase"]` — an optional manual override.
-3. Fallback: **`file://` → `http://127.0.0.1:8000`** (local), otherwise **same-origin**.
-
-The Studio's `<head>` contains this hookup, which routes production traffic to Vercel while leaving local runs pointed at your own server:
-
-```html
-<script>
-  // Served over the web (GitHub Pages) → use the hosted API.
-  // Opened locally as a file:// → skipped, so it falls back to localhost:8000.
-  if (location.protocol !== "file:") {
-    window.PIPESCRIPT_API_BASE__ = "https://pipescript.vercel.app";
-  }
-</script>
-```
-
-So:
-- **Opened locally** (`file://`) → the Studio talks to **your local `uvicorn` backend**. Ideal for development and the live demo.
-- **Served in production** (GitHub Pages, `https://`) → the Studio automatically talks to the **Vercel API** at `https://pipescript.vercel.app`.
-
-### Production deployment (reference)
-
-- **Frontend → GitHub Pages:** *Settings → Pages → Deploy from a branch → `main` / `root`.* Everything static is served from the repo root.
-- **Backend → Vercel:** import the repo at [vercel.com](https://vercel.com); Vercel detects `api/index.py` + `requirements.txt` and deploys the FastAPI app. CORS is already `allow_origins=["*"]`, so the Pages-hosted Studio can call it cross-origin.
-
----
-
-## Using PipeScript
-
-### As a web app (the Studio)
-Open the [live Studio](https://kishiagaytano.github.io/pipescript/) — or run it locally per the steps above.
-
-### As a REST API
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` | `/run` | Lex → parse → analyze → **execute**; returns output, prints, tokens, errors |
-| `POST` | `/validate` | Lint only (no execution) — ideal for as-you-type checking |
-| `GET` | `/examples` | Canned example programs |
-| `GET` | `/health` | Liveness check |
-
-```bash
-curl -X POST https://pipescript.vercel.app/run \
-  -H "Content-Type: application/json" \
-  -d '{"code":"pipeline { print([ -3, 25, null ] >> removeNegatives() >> removeBlanks()); }"}'
-```
-
-Full request/response contract: **[BACKEND_README.md](BACKEND_README.md)**.
-
-### As a Python package
-
-```python
-from pipescript import PipeScriptEngine
-
-result = PipeScriptEngine().run(code="""
-pipeline {
-    local Int[] ages = [25, -3, null, 41];
-    ages >> removeNegatives() >> removeBlanks();
-}
-""")
-
-print(result["success"])   # True
-print(result["output"])    # cleaned data
-```
-
----
-
-## Language at a glance
+## The language
 
 ```pipescript
 global Int passingScore = 50;
@@ -277,56 +133,188 @@ class Grader {
 }
 
 pipeline {
-    local Int[]  scores = [72, 40, 88, 15, 63];
+    local Int[] scores = [72, 40, 88, 15, 63];
     Grader grader = new Grader();
 
-    // a method in a pipe runs on every item
-    local Array results = scores >> grader.evaluate();   // ["PASS","FAIL","PASS","FAIL","PASS"]
+    // your own method runs on every item in the list
+    local Array results = scores >> grader.evaluate();
+    print(results);                     // ['PASS', 'FAIL', 'PASS', 'FAIL', 'PASS']
 
-    // control flow: if / else, for, while
     for (local Int i = 0; i < len(scores); i = i + 1) {
         if (get(scores, i) > passingScore) { print("high:", get(scores, i)); }
     }
-
-    local Int n = cast(Int, "42");   // type conversion
-    print(results);
 }
 ```
 
-**Built-in verbs** span array cleaning (`removeBlanks`, `removeNegatives`, `fillNull`, `unique`, `sort`, `reverse`, `flatten`), info (`len`, `sum`, `avg`, `max`, `min`, `get`, `slice`), building (`append`, `prepend`, `range`), strings (`upper`, `lower`, `trim`, `replace`, `split`, `join`, `contains`), conversion (`toInt`, `toFloat`, `toString`, `cast`), and type checks (`isNull`, `isNumber`, `isString`, `isBool`). Full list in [BACKEND_README.md](BACKEND_README.md#built-in-functions-available-in-pipescript).
-
----
-
-## Presentation materials
-
-- **[pipescript_presentation.html](pipescript_presentation.html)** — a self-contained slide deck. Navigate with `←`/`→`, press `F` for fullscreen and `N` for speaker notes.
-- **[presentation_script.md](presentation_script.md)** — the full word-for-word speaker script (10-min design talk + 20-min live demo + roles).
-
----
-
-## Known limitations
-
-PipeScript is a teaching implementation with a deliberately small scope:
-
-- **Array element types are not deeply checked** — `Int[]` is validated as an array, but individual element types are dynamic at runtime.
-- **No user file I/O** — input arrives via the API's `data` parameter or in-script literals; output is returned in the result, not written to disk.
-- **Cold starts** — the free-tier Vercel function may take ~1–2s to wake on the first request after a period of inactivity.
-
----
-
-## Team
-
-| Member | Role |
+| Feature | How it works |
 |---|---|
-| Badilla, Don Lancelot F. | Backend & Project Lead |
-| Regalado, Gian Carlo Miguel Q. | Data Modeling & Test Datasets |
-| Lastrollo, Khylle Ghabriell D. | Frontend — PipeScript Studio |
-| Gaytano, Kishia Nikole S. | Documentation, Script, Presentation, Video, Landing Page & Deployment |
+| **Types** | `Int`, `Float`, `Bool`, `String`, `Array`, `Dict`, and typed lists such as `Int[]` |
+| **Pipes** | Built-in functions receive the whole value. Your own functions and methods run on each item of a list. |
+| **Scope** | `global` and `local` variables, with nested blocks |
+| **Conversion** | `cast(Int, "42")` |
+| **Division** | `7/2` gives `3`; `7.0/2` gives `3.5` |
+| **Loop limit** | A loop stops with a clear error after 100,000 rounds |
 
-*All four members contributed to ideation and language design.*
+### Built-in functions
+
+| Group | Functions |
+|---|---|
+| **Cleaning** | `removeBlanks` `removeNegatives` `fillNull` `unique` `sort` `reverse` `flatten` |
+| **Lists and numbers** | `len` `sum` `avg` `max` `min` `get` `slice` `append` `prepend` `range` `abs` `round` |
+| **Text** | `upper` `lower` `capitalize` `trim` `strip` `replace` `split` `join` `contains` `startsWith` `endsWith` |
+| **Conversion** | `toInt` `toFloat` `toString` |
+| **Type checks** | `isNull` `isNumber` `isString` `isBool` |
+| **Output** | `print` |
 
 ---
 
-## License
+## Using the API
 
-No license has been declared yet. As an academic project, all rights are reserved by the authors unless a license file is added.
+| Method | Endpoint | Purpose |
+|:-:|---|---|
+| `POST` | `/run` | Checks and runs a program, and returns the output, printed text, tokens and errors |
+| `POST` | `/validate` | Checks a program without running it |
+| `GET` | `/examples` | Sample programs |
+| `GET` | `/health` | Shows whether the API is up |
+
+```bash
+curl -X POST https://pipescript.vercel.app/run \
+  -H "Content-Type: application/json" \
+  -d '{"code":"pipeline { print([-3, 25, null] >> removeNegatives() >> removeBlanks()); }"}'
+```
+
+The response includes `"success": true` and `"print_log": ["[3, 25]"]`. To send your own data, add a `data` field and read it in the program as `input_data`.
+
+The [interactive docs](https://pipescript.vercel.app/docs) list every field, and [`BACKEND_README.md`](BACKEND_README.md) covers integration.
+
+---
+
+## Running the project
+
+> **Prerequisites:** none for the [live Studio](https://kishiagaytano.github.io/pipescript/pipescript_studio.html). To run it yourself, you need Python 3.10+ and a modern browser.
+
+<details open>
+<summary><b>1 · Run the language from Python</b> (nothing to install)</summary>
+
+```bash
+git clone https://github.com/kishiagaytano/pipescript.git
+cd pipescript
+python
+```
+
+```python
+from pipescript import PipeScriptEngine
+
+result = PipeScriptEngine().run(code="""
+pipeline {
+    local Int[] ages = [25, -3, null, 41];
+    print(ages >> removeNegatives() >> removeBlanks());
+}
+""")
+
+print(result["success"])     # True
+print(result["print_log"])   # ['[25, 3, 41]']
+```
+</details>
+
+<details>
+<summary><b>2 · Run the API and Studio locally</b></summary>
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+
+Then open `pipescript_studio.html` by double-clicking it. Opened as a file, the Studio uses your local API at port 8000. On the web, it uses the Vercel API.
+</details>
+
+<details>
+<summary><b>3 · Deploy your own copy</b></summary>
+
+| Part | Where | How |
+|---|---|---|
+| Website, Studio and slides | GitHub Pages | *Settings → Pages → Deploy from a branch → `main` / root* |
+| API | Vercel | Import the repository. Vercel uses `api/index.py`, `vercel.json` and `requirements.txt`. |
+
+Then change the API address near the top of `pipescript_studio.html` to your own.
+</details>
+
+---
+
+## Design notes
+
+| Decision | Reason |
+|---|---|
+| **`>>` binds more loosely than any other operator** | A whole expression can flow into a pipe without extra brackets. |
+| **Check everything before running** | A type mistake is reported before any of the program runs. |
+| **Errors are returned as data** | A mistake in a program gives a normal response with a message, so the Studio can always show it. |
+| **No dependencies in the interpreter** | Every stage is visible in the code, and it runs anywhere Python does. |
+| **Static site plus serverless API** | The pages are plain files, and the API keeps nothing between requests, so neither needs a server to look after. |
+
+---
+
+## Limits
+
+PipeScript is a teaching project with a small scope.
+
+| Limit | What it means |
+|---|---|
+| **List items are not type-checked** | `Int[]` is checked as a list, but `["x", 1]` is accepted. |
+| **Objects don't keep changes made by their methods** | A method can read its object's fields, but a new value is lost when the method ends. |
+| **No inheritance** | Classes have fields and methods only. |
+| **Sorting needs filled gaps** | Use `fillNull` or `removeBlanks` before `sort`. |
+| **No file access** | Data comes from the program or the API's `data` field. |
+| **No automated tests yet** | The examples on this page were checked by running them. |
+| **Open API** | Any website can call it. Restrict the allowed origins in `main.py` before serious use. |
+
+---
+
+## Project structure
+
+```text
+pipescript/
+├── pipescript/                      the language, plain Python
+│   ├── tokens.py · lexer.py         text to tokens
+│   ├── ast_nodes.py · parser.py     tokens to syntax tree
+│   ├── symbol_table.py              variable scopes
+│   ├── semantic.py                  type checker
+│   ├── interpreter.py               runs programs, built-in functions
+│   └── engine.py                    runs every stage, returns one result
+├── main.py · models.py              FastAPI app and its data models
+├── api/index.py · vercel.json       Vercel entry point and settings
+├── index.html · assets/             website
+├── pipescript_studio.html           browser editor
+├── pipescript_presentation.html     slides
+├── presentation_script.md           speaker script
+├── docs/demo/                       demo recording
+└── BACKEND_README.md                API integration guide
+```
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| The Studio's first run is slow | The free API may be waking up. Wait a moment and run again. |
+| The local Studio can't reach the API | Start `uvicorn` on port 8000 and reload the page. |
+| `'<' not supported between instances of 'NoneType' and 'int'` | The list still has nulls. Add `fillNull(0)` before `sort()`. |
+| "is used before it was declared" | Declare the variable first, or use `input_data` for data sent to the API. |
+| "Infinite loop detected" | The loop passed 100,000 rounds. Check its condition. |
+| The Studio shows `null` under "After" | End the program with the value to show, such as `cleaned;`. |
+
+---
+
+## Licence
+
+Built by a team of four students. No licence has been declared, so all rights are reserved by the authors.
+
+---
+
+<div align="center">
+
+**Built with** [Python](https://www.python.org/) · [FastAPI](https://fastapi.tiangolo.com/) · [Pydantic](https://docs.pydantic.dev/) · [Vercel](https://vercel.com/) · [GitHub Pages](https://pages.github.com/)
+
+</div>

@@ -646,7 +646,7 @@ pipeline main() {
   local Array messy_ages = [25, -3, null, 41, -9];
   AgeCleaner cleaner = new AgeCleaner();
 
-  messy_ages >> removeBlanks() >> cleaner.clean() >> sortAscending();
+  messy_ages >> removeBlanks() >> cleaner.clean() >> sort();
 }`;
 
       const state = {
